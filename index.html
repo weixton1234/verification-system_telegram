@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Центр Верификации</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #08080e;
+            --bg-secondary: #0f0f1a;
+            --bg-card: #13131f;
+            --bg-input: #0a0a14;
+            --border: #1a1a2e;
+            --border-hover: #252540;
+            --text-primary: #e8e8f0;
+            --text-secondary: #9090a5;
+            --text-muted: #5c5c72;
+            --accent-blue: #5b8cff;
+            --accent-green: #3dd68c;
+            --accent-purple: #b4a4ff;
+            --accent-red: #ff6363;
+            --accent-amber: #ffb224;
+            --accent-cyan: #2ed8e8;
+            --gradient-1: linear-gradient(135deg, #5b8cff 0%, #3dd68c 100%);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+            --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+            --shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(91,140,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(91,140,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px; z-index: 0;
+            animation: gridShift 25s linear infinite;
+        }
+        @keyframes gridShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+        .bg-orb {
+            position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.1; z-index: 0; pointer-events: none;
+        }
+        .bg-orb-1 { width: 500px; height: 500px; background: #5b8cff; top: -180px; right: -120px; animation: orbDrift 18s ease-in-out infinite; }
+        .bg-orb-2 { width: 400px; height: 400px; background: #b4a4ff; bottom: -140px; left: -100px; animation: orbDrift 15s ease-in-out infinite reverse; }
+        .bg-orb-3 { width: 300px; height: 300px; background: #3dd68c; top: 50%; left: 50%; animation: orbDrift 20s ease-in-out infinite 3s; }
+        @keyframes orbDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(35px, -28px) scale(1.06); }
+            50% { transform: translate(-28px, 35px) scale(0.95); }
+            75% { transform: translate(-35px, -18px) scale(1.04); }
+        }
+        .particle {
+            position: fixed; pointer-events: none; z-index: 0;
+            animation: particleFloat linear infinite; opacity: 0; font-size: 14px;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(-50px) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(105vh) translateX(70px) rotate(540deg); opacity: 0; }
+        }
+        .container {
+            position: relative; z-index: 1; max-width: 600px; margin: 0 auto; padding: 50px 24px 80px;
+        }
+        .header {
+            text-align: center; margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo-wrap { display: inline-block; position: relative; margin-bottom: 20px; }
+        .logo-icon {
+            width: 72px; height: 72px; background: var(--gradient-1); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center; font-size: 34px;
+            box-shadow: 0 14px 36px rgba(91,140,255,0.4);
+            animation: logoPulse 2.5s ease-in-out infinite; position: relative; z-index: 1;
+        }
+        .logo-ring {
+            position: absolute; top: -8px; left: -8px; width: 88px; height: 88px;
+            border-radius: 24px; border: 2px solid rgba(91,140,255,0.2);
+            animation: ringRotate 5s linear infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 14px 36px rgba(91,140,255,0.4); }
+            50% { box-shadow: 0 14px 56px rgba(91,140,255,0.7); }
+        }
+        @keyframes ringRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .header h1 {
+            font-size: 28px; font-weight: 800; letter-spacing: -0.8px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 8px;
+        }
+        .header .subtitle { font-size: 15px; color: var(--text-secondary); font-weight: 400; }
+        .header .badge-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
+            background: rgba(91,140,255,0.06); border: 1px solid rgba(91,140,255,0.15);
+            border-radius: 24px; font-size: 12px; font-weight: 600; color: var(--accent-blue);
+            letter-spacing: 0.4px; backdrop-filter: blur(10px);
+        }
+        .badge .badge-dot {
+            width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%;
+            animation: dotBlink 2s step-end infinite; box-shadow: 0 0 8px var(--accent-green);
+        }
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+        .badge.warning {
+            background: rgba(255,99,99,0.06); border-color: rgba(255,99,99,0.15); color: var(--accent-red);
+        }
+        .badge.warning .badge-dot { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 32px 28px;
+            box-shadow: var(--shadow-lg); animation: fadeInUp 0.8s ease 0.15s both;
+            backdrop-filter: blur(20px);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-section { margin-bottom: 26px; }
+        .card-section:last-child { margin-bottom: 0; }
+        .section-label {
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 2.5px; color: var(--text-muted); margin-bottom: 12px;
+        }
+
+        .id-section { display: none; margin-bottom: 20px; }
+        .id-section.active { display: block; animation: fadeInUp 0.4s ease; }
+        .id-input-wrapper { position: relative; }
+        .id-input-wrapper .input-prefix {
+            position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+            font-size: 18px; color: var(--text-muted); pointer-events: none; z-index: 1;
+        }
+        .id-input-wrapper input {
+            width: 100%; padding: 16px 18px 16px 50px; background: var(--bg-input);
+            border: 1.5px solid var(--border); border-radius: var(--radius-md);
+            color: var(--text-primary); font-size: 16px; font-family: 'Inter', sans-serif;
+            font-weight: 500; letter-spacing: 0.3px; transition: var(--transition); outline: none;
+        }
+        .id-input-wrapper input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 5px rgba(91,140,255,0.08); background: var(--bg-primary);
+        }
+        .id-input-wrapper input::placeholder { color: var(--text-muted); font-weight: 400; }
+        .id-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center; }
+
+        .code-section { display: none; margin-bottom: 20px; }
+        .code-section.active { display: block; animation: fadeInUp 0.4s ease; }
+        .code-input-wrapper { position: relative; }
+        .code-input-wrapper .input-prefix {
+            position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+            font-size: 18px; color: var(--text-muted); pointer-events: none; z-index: 1;
+        }
+        .code-input-wrapper input {
+            width: 100%; padding: 16px 18px 16px 50px; background: var(--bg-input);
+            border: 2px solid var(--accent-amber); border-radius: var(--radius-md);
+            color: var(--text-primary); font-size: 20px; font-family: 'Inter', sans-serif;
+            font-weight: 700; letter-spacing: 8px; text-align: center;
+            transition: var(--transition); outline: none;
+        }
+        .code-input-wrapper input:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 5px rgba(61,214,140,0.1);
+        }
+        .code-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: center; }
+
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .status-card {
+            position: relative; padding: 16px 12px; background: var(--bg-input);
+            border: 1.5px solid var(--border); border-radius: var(--radius-md);
+            cursor: pointer; transition: var(--transition); text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            overflow: hidden; user-select: none;
+        }
+        .status-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--gradient-1); opacity: 0; transition: opacity 0.3s ease; z-index: 0;
+        }
+        .status-card:hover { border-color: var(--accent-blue); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .status-card:hover::before { opacity: 0.03; }
+        .status-card:active { transform: scale(0.96); }
+        .status-card.selected {
+            border-color: var(--accent-green); background: rgba(61,214,140,0.06);
+            box-shadow: 0 0 30px rgba(61,214,140,0.15);
+        }
+        .status-card .status-icon-wrap {
+            width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; transition: var(--transition); position: relative; z-index: 1;
+        }
+        .status-card:hover .status-icon-wrap { transform: scale(1.12); }
+        .status-card .status-name {
+            font-size: 13px; font-weight: 700; color: var(--text-primary);
+            line-height: 1.2; position: relative; z-index: 1;
+        }
+        .status-card .status-desc {
+            font-size: 11px; color: var(--text-muted); font-weight: 400;
+            line-height: 1.3; position: relative; z-index: 1;
+        }
+        .status-card .check-circle {
+            position: absolute; top: 10px; right: 10px; width: 22px; height: 22px;
+            background: var(--accent-green); border-radius: 50%; display: none;
+            align-items: center; justify-content: center; font-size: 12px;
+            color: #000; font-weight: 800; z-index: 2;
+            box-shadow: 0 4px 12px rgba(61,214,140,0.4);
+        }
+        .status-card.selected .check-circle { display: flex; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        .status-card.system-card { border-style: solid; border-color: rgba(255,99,99,0.2); }
+        .status-card.system-card:hover { border-color: var(--accent-red); background: rgba(255,99,99,0.04); }
+        .status-card.system-card.selected {
+            border-color: var(--accent-red); background: rgba(255,99,99,0.08);
+            box-shadow: 0 0 30px rgba(255,99,99,0.15);
+        }
+        .status-card.custom-card { border-style: dashed; border-color: var(--border-hover); }
+        .status-card.custom-card:hover { border-color: var(--accent-purple); background: rgba(180,164,255,0.04); }
+        .status-card.custom-card.selected {
+            border-color: var(--accent-purple); border-style: solid;
+            background: rgba(180,164,255,0.08); box-shadow: 0 0 30px rgba(180,164,255,0.15);
+        }
+        .status-card.remove-card {
+            margin-top: 10px; border-color: rgba(255,99,99,0.15); grid-column: 1 / -1;
+        }
+        .status-card.remove-card:hover { border-color: var(--accent-red); background: rgba(255,99,99,0.04); }
+        .status-card.remove-card.selected {
+            border-color: var(--accent-red); background: rgba(255,99,99,0.08);
+            box-shadow: 0 0 30px rgba(255,99,99,0.15);
+        }
+        .status-card.disabled {
+            opacity: 0.3; cursor: not-allowed; filter: grayscale(80%);
+        }
+        .status-card.disabled:hover { transform: none; border-color: var(--border); box-shadow: none; }
+
+        .custom-fields { display: none; margin-top: 18px; gap: 14px; flex-direction: column; animation: fadeInUp 0.4s ease; }
+        .custom-fields.active { display: flex; }
+        .custom-fields input, .custom-fields textarea {
+            width: 100%; padding: 14px 16px; background: var(--bg-input);
+            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            color: var(--text-primary); font-size: 14px; font-family: 'Inter', sans-serif;
+            outline: none; transition: var(--transition); resize: vertical;
+        }
+        .custom-fields input:focus, .custom-fields textarea:focus {
+            border-color: var(--accent-purple); box-shadow: 0 0 0 4px rgba(180,164,255,0.06);
+        }
+        .custom-fields textarea { min-height: 70px; max-height: 120px; }
+        .custom-fields .hint { font-size: 11px; color: var(--text-muted); text-align: center; }
+
+        .checkbox-wrapper {
+            display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px;
+            background: var(--bg-input); border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            cursor: pointer; transition: var(--transition);
+        }
+        .checkbox-wrapper:hover { border-color: var(--accent-blue); }
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px; height: 20px; accent-color: var(--accent-green); cursor: pointer;
+        }
+        .checkbox-wrapper label {
+            font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: pointer;
+        }
+
+        .secondary-status-grid { display: none; gap: 8px; margin-top: 12px; grid-template-columns: 1fr 1fr; }
+        .secondary-status-grid.active { display: grid; animation: fadeInUp 0.3s ease; }
+        .secondary-status-card {
+            padding: 10px; background: var(--bg-input); border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm); cursor: pointer; text-align: center;
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .secondary-status-card:hover { border-color: var(--accent-purple); color: var(--text-primary); }
+        .secondary-status-card.selected { border-color: var(--accent-purple); background: rgba(180,164,255,0.08); color: var(--accent-purple); }
+
+        .btn {
+            width: 100%; padding: 18px; border: none; border-radius: var(--radius-md);
+            font-size: 16px; font-weight: 700; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: var(--transition); position: relative;
+            overflow: hidden; letter-spacing: 0.5px;
+        }
+        .btn-primary { background: var(--gradient-1); color: #fff; margin-top: 24px; box-shadow: 0 8px 24px rgba(91,140,255,0.3); }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(91,140,255,0.45); }
+        .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+        .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; filter: grayscale(50%); }
+        .btn-code { background: var(--gradient-1); color: #fff; margin-top: 16px; }
+        .btn-code:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn-code:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-verify { background: linear-gradient(135deg, #3dd68c 0%, #5b8cff 100%); color: #fff; margin-top: 16px; }
+        .btn-verify:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(61,214,140,0.35); }
+        .btn-verify:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn .btn-text { position: relative; z-index: 1; }
+
+        .result-box {
+            margin-top: 18px; padding: 16px 20px; border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 600; text-align: center; display: none;
+            animation: fadeInUp 0.4s ease; line-height: 1.6;
+        }
+        .result-box.success { display: block; background: rgba(61,214,140,0.1); border: 1.5px solid rgba(61,214,140,0.3); color: var(--accent-green); }
+        .result-box.error { display: block; background: rgba(255,99,99,0.1); border: 1.5px solid rgba(255,99,99,0.3); color: var(--accent-red); }
+        .result-box.info { display: block; background: rgba(91,140,255,0.1); border: 1.5px solid rgba(91,140,255,0.3); color: var(--accent-blue); }
+        .spinner-inline {
+            display: inline-block; width: 18px; height: 18px; border: 2.5px solid transparent;
+            border-top-color: currentColor; border-radius: 50%; animation: spin 0.6s linear infinite;
+            margin-right: 10px; vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer {
+            text-align: center; margin-top: 32px; font-size: 12px;
+            color: var(--text-muted); animation: fadeInUp 0.8s ease 0.3s both; letter-spacing: 0.3px;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 30px 12px 50px; }
+            .card { padding: 22px 16px; }
+            .status-grid { gap: 7px; }
+            .status-card { padding: 12px 8px; }
+            .status-card .status-icon-wrap { width: 36px; height: 36px; font-size: 20px; }
+            .status-card .status-name { font-size: 11px; }
+            .status-card .status-desc { display: none; }
+            .header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div id="particlesContainer"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-wrap">
+                <div class="logo-ring"></div>
+                <div class="logo-icon">🛡️</div>
+            </div>
+            <h1>Центр Верификации</h1>
+            <p class="subtitle">Выберите ОДИН основной статус</p>
+            <div class="badge-row">
+                <div class="badge"><span class="badge-dot"></span>Защищённый канал</div>
+                <div class="badge warning"><span class="badge-dot"></span>Верификация через бота</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- Статусы -->
+            <div class="card-section">
+                <div class="section-label">🎨 ВЫБЕРИТЕ ОДИН СТАТУС</div>
+                <div class="status-grid" id="statusGrid">
+                    <div class="status-card" data-status="durov" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(91,140,255,0.12)">⭐</div>
+                        <div class="status-name">Durov Official</div>
+                        <div class="status-desc">Как у Павла Дурова</div>
+                    </div>
+                    <div class="status-card" data-status="major" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(61,214,140,0.12)">🔷</div>
+                        <div class="status-name">Major Verified</div>
+                        <div class="status-desc">Верификация Major</div>
+                    </div>
+                    <div class="status-card" data-status="rkn" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(255,178,36,0.12)">🛡️</div>
+                        <div class="status-name">RKN Registered</div>
+                        <div class="status-desc">Регистрация в РКН</div>
+                    </div>
+                    <div class="status-card" data-status="ton" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(46,216,232,0.12)">💎</div>
+                        <div class="status-name">TON Foundation</div>
+                        <div class="status-desc">Фонд TON</div>
+                    </div>
+                    <div class="status-card" data-status="verified" data-type="system">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(91,140,255,0.1)">✅</div>
+                        <div class="status-name">Verified</div>
+                        <div class="status-desc">Стандартная галочка</div>
+                    </div>
+                    <div class="status-card system-card" data-status="fake" data-type="system-bad">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(255,99,99,0.12)">⚠️</div>
+                        <div class="status-name">Fake Warning</div>
+                        <div class="status-desc">Метка фейка (справа)</div>
+                    </div>
+                    <div class="status-card system-card" data-status="scam" data-type="system-bad">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(255,99,99,0.12)">🚫</div>
+                        <div class="status-name">Scam Alert</div>
+                        <div class="status-desc">Метка скама (справа)</div>
+                    </div>
+                    <div class="status-card" data-status="hold" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(180,164,255,0.12)">🛡️</div>
+                        <div class="status-name">Hold Verified</div>
+                        <div class="status-desc">Верификация Hold</div>
+                    </div>
+                    <div class="status-card custom-card" data-status="custom" data-type="custom">
+                        <div class="check-circle">✓</div>
+                        <div class="status-icon-wrap" style="background:rgba(180,164,255,0.1)">✨</div>
+                        <div class="status-name">Свой статус</div>
+                        <div class="status-desc">Уникальная верификация</div>
+                    </div>
+                </div>
+                <div class="status-card remove-card" data-status="remove" data-type="remove">
+                    <div class="check-circle">✓</div>
+                    <div class="status-icon-wrap" style="background:rgba(255,99,99,0.08)">🗑️</div>
+                    <div class="status-name">Удалить статус</div>
+                    <div class="status-desc">Сбросить верификацию</div>
+                </div>
+
+                <!-- Чекбокс для добавления галочки -->
+                <div class="checkbox-wrapper" id="combineCheckboxWrapper" style="display:none;">
+                    <input type="checkbox" id="combineVerified">
+                    <label for="combineVerified">✅ Добавить верификацию галочки (Verified)</label>
+                </div>
+
+                <!-- Вторичная сетка для выбора дополнительного статуса при Verified -->
+                <div class="secondary-status-grid" id="secondaryStatusGrid">
+                    <div class="secondary-status-card" data-secondary="durov">⭐ Durov</div>
+                    <div class="secondary-status-card" data-secondary="major">🔷 Major</div>
+                    <div class="secondary-status-card" data-secondary="rkn">🛡️ RKN</div>
+                    <div class="secondary-status-card" data-secondary="ton">💎 TON</div>
+                    <div class="secondary-status-card" data-secondary="hold">🛡️ Hold</div>
+                </div>
+            </div>
+
+            <!-- Поле ID -->
+            <div class="id-section" id="idSection">
+                <div class="section-label">🆔 Ваш Telegram ID</div>
+                <div class="id-input-wrapper">
+                    <span class="input-prefix">🆔</span>
+                    <input type="text" id="userIdInput" placeholder="Введите ваш Telegram ID" autocomplete="off">
+                </div>
+                <p class="id-hint">Напишите боту /start чтобы узнать свой ID</p>
+                <button class="btn btn-code" id="sendCodeBtn">
+                    <span class="btn-text">📩 Отправить код в Telegram бота</span>
+                </button>
+                <p class="code-hint" style="margin-top:6px;">Код будет отправлен автоматически ботом</p>
+            </div>
+
+            <!-- Поле кода -->
+            <div class="code-section" id="codeSection">
+                <div class="section-label">🔐 Введите код из бота</div>
+                <div class="code-input-wrapper">
+                    <span class="input-prefix">🔑</span>
+                    <input type="text" id="codeInput" placeholder="000000" maxlength="6" autocomplete="off">
+                </div>
+                <p class="code-hint">Код отправлен в Telegram бот</p>
+                <button class="btn btn-verify" id="verifyCodeBtn">
+                    <span class="btn-text">✅ Подтвердить код</span>
+                </button>
+                <p class="code-hint" style="margin-top:6px;">
+                    Не пришёл код? <a href="#" id="resendCode" style="color:var(--accent-blue);">Отправить снова</a>
+                    <span id="resendTimer" style="display:none; color:var(--text-muted);">(ждать <span id="timerSeconds">60</span>с)</span>
+                </p>
+            </div>
+
+            <!-- Кастомные поля -->
+            <div class="custom-fields" id="customFields">
+                <input type="text" id="customTitle" placeholder="Название статуса (например: Элитный Пользователь)">
+                <input type="text" id="customIconId" placeholder="ID иконки (например: 5379732256644405206)">
+                <textarea id="customDesc" placeholder="Описание статуса (будет видно в профиле)"></textarea>
+                <p class="hint">💡 ID иконки можно получить из кастомного эмодзи-пака в @Stickers</p>
+            </div>
+
+            <!-- Кнопка получить статус -->
+            <button class="btn btn-primary" id="applyBtn" style="display:none;">
+                <span class="btn-text">🚀 Получить статус</span>
+            </button>
+
+            <div class="result-box" id="resultBox"></div>
+        </div>
+
+        <div class="footer">
+            🛡️ Центр Верификации &middot; Защищённый канал &middot; Шифрование AES-256
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var container = document.getElementById('particlesContainer');
+            var shapes = ['✦', '◆', '◈', '◇', '⬡', '⬢', '▣', '◉'];
+            setInterval(function() {
+                var p = document.createElement('span');
+                p.className = 'particle';
+                p.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = '-50px';
+                p.style.fontSize = (Math.random() * 12 + 6) + 'px';
+                p.style.color = 'hsl(' + (Math.random() * 60 + 240) + ', 70%, ' + (Math.random() * 30 + 60) + '%)';
+                p.style.animationDuration = (Math.random() * 20 + 12) + 's';
+                container.appendChild(p);
+                setTimeout(function() { p.remove(); }, 32000);
+            }, 300);
+        })();
+
+        var selectedMainStatus = null;
+        var selectedSecondaryStatus = null;
+        var isCustom = false;
+        var verifiedUserId = null;
+        var codeSent = false;
+        var codeVerified = false;
+        var resendCooldown = 0;
+        var resendTimerInterval = null;
+        var API_URL = 'statuses';
+        var SEND_CODE_URL = 'send_code';
+        var VERIFY_CODE_URL = 'verify_code';
+
+        var statusCards = document.querySelectorAll('#statusGrid .status-card');
+        var secondaryCards = document.querySelectorAll('#secondaryStatusGrid .secondary-status-card');
+        var userIdInput = document.getElementById('userIdInput');
+        var codeInput = document.getElementById('codeInput');
+        var applyBtn = document.getElementById('applyBtn');
+        var sendCodeBtn = document.getElementById('sendCodeBtn');
+        var verifyCodeBtn = document.getElementById('verifyCodeBtn');
+        var resultBox = document.getElementById('resultBox');
+        var idSection = document.getElementById('idSection');
+        var codeSection = document.getElementById('codeSection');
+        var customFields = document.getElementById('customFields');
+        var customTitle = document.getElementById('customTitle');
+        var customIconId = document.getElementById('customIconId');
+        var customDesc = document.getElementById('customDesc');
+        var resendCode = document.getElementById('resendCode');
+        var resendTimer = document.getElementById('resendTimer');
+        var timerSeconds = document.getElementById('timerSeconds');
+        var combineCheckboxWrapper = document.getElementById('combineCheckboxWrapper');
+        var combineVerified = document.getElementById('combineVerified');
+        var secondaryStatusGrid = document.getElementById('secondaryStatusGrid');
+
+        var COMPATIBLE_WITH_VERIFIED = ['durov', 'major', 'rkn', 'ton', 'hold'];
+        var COMPATIBLE_WITH_CUSTOM = ['durov', 'major', 'rkn', 'ton', 'hold', 'custom'];
+
+        function resetForm() {
+            statusCards.forEach(function(c) { c.classList.remove('selected'); c.classList.remove('disabled'); });
+            secondaryCards.forEach(function(c) { c.classList.remove('selected'); });
+            selectedMainStatus = null;
+            selectedSecondaryStatus = null;
+            isCustom = false;
+            verifiedUserId = null;
+            codeSent = false;
+            codeVerified = false;
+            idSection.classList.remove('active');
+            codeSection.classList.remove('active');
+            customFields.classList.remove('active');
+            applyBtn.style.display = 'none';
+            userIdInput.value = '';
+            codeInput.value = '';
+            customTitle.value = '';
+            customIconId.value = '';
+            customDesc.value = '';
+            combineCheckboxWrapper.style.display = 'none';
+            combineVerified.checked = false;
+            secondaryStatusGrid.classList.remove('active');
+            clearResendTimer();
+            hideResult();
+        }
+
+        function showResult(type, message) {
+            resultBox.className = 'result-box ' + type;
+            resultBox.innerHTML = message;
+            resultBox.style.display = 'block';
+        }
+
+        function hideResult() {
+            resultBox.style.display = 'none';
+            resultBox.className = 'result-box';
+        }
+
+        function showApplyButton() {
+            applyBtn.style.display = 'block';
+            applyBtn.disabled = false;
+            applyBtn.querySelector('.btn-text').textContent = '🚀 Получить статус';
+            applyBtn.offsetHeight;
+        }
+
+        function updateUI() {
+            // Скрыть всё сначала
+            combineCheckboxWrapper.style.display = 'none';
+            combineVerified.checked = false;
+            secondaryStatusGrid.classList.remove('active');
+            selectedSecondaryStatus = null;
+            secondaryCards.forEach(function(c) { c.classList.remove('selected'); });
+            
+            // Снять disabled со всех
+            statusCards.forEach(function(c) { c.classList.remove('disabled'); });
+
+            if (!selectedMainStatus) {
+                idSection.classList.remove('active');
+                applyBtn.style.display = 'none';
+                return;
+            }
+
+            if (selectedMainStatus === 'remove') {
+                idSection.classList.add('active');
+                applyBtn.style.display = 'none';
+                // Все карточки делаем disabled
+                statusCards.forEach(function(c) {
+                    if (c.dataset.status !== 'remove') c.classList.add('disabled');
+                });
+                return;
+            }
+
+            idSection.classList.add('active');
+
+            // Если выбран кастомный/кастом-совместимый статус
+            if (COMPATIBLE_WITH_CUSTOM.includes(selectedMainStatus)) {
+                combineCheckboxWrapper.style.display = 'flex';
+                // Делаем fake/scam/verified disabled
+                statusCards.forEach(function(c) {
+                    var s = c.dataset.status;
+                    if (s === 'fake' || s === 'scam') c.classList.add('disabled');
+                });
+                if (selectedMainStatus === 'custom') {
+                    statusCards.forEach(function(c) {
+                        var s = c.dataset.status;
+                        if (s === 'verified') c.classList.add('disabled');
+                    });
+                }
+            }
+
+            // Если выбран Verified
+            if (selectedMainStatus === 'verified') {
+                secondaryStatusGrid.classList.add('active');
+                // Делаем fake/scam/custom disabled
+                statusCards.forEach(function(c) {
+                    var s = c.dataset.status;
+                    if (s === 'fake' || s === 'scam' || s === 'custom') c.classList.add('disabled');
+                });
+            }
+
+            // Если выбран fake/scam
+            if (selectedMainStatus === 'fake' || selectedMainStatus === 'scam') {
+                // Всё кроме remove disabled
+                statusCards.forEach(function(c) {
+                    var s = c.dataset.status;
+                    if (s !== 'fake' && s !== 'scam' && s !== 'remove') c.classList.add('disabled');
+                });
+            }
+        }
+
+        // Клик по основному статусу
+        statusCards.forEach(function(card) {
+            card.addEventListener('click', function() {
+                if (card.classList.contains('disabled')) return;
+                
+                var status = card.dataset.status;
+                
+                // Снимаем выделение со всех
+                statusCards.forEach(function(c) { c.classList.remove('selected'); });
+                
+                // Если кликнули по уже выбранному — снимаем
+                if (selectedMainStatus === status) {
+                    selectedMainStatus = null;
+                } else {
+                    selectedMainStatus = status;
+                    card.classList.add('selected');
+                }
+
+                isCustom = (selectedMainStatus === 'custom');
+                updateUI();
+                hideResult();
+            });
+        });
+
+        // Клик по вторичному статусу
+        secondaryCards.forEach(function(card) {
+            card.addEventListener('click', function() {
+                var secStatus = card.dataset.secondary;
+                
+                if (selectedSecondaryStatus === secStatus) {
+                    selectedSecondaryStatus = null;
+                    secondaryCards.forEach(function(c) { c.classList.remove('selected'); });
+                } else {
+                    selectedSecondaryStatus = secStatus;
+                    secondaryCards.forEach(function(c) { c.classList.remove('selected'); });
+                    card.classList.add('selected');
+                }
+                hideResult();
+            });
+        });
+
+        // Отправка кода
+        sendCodeBtn.addEventListener('click', function() {
+            var userId = userIdInput.value.trim();
+            if (!userId || !/^-?\d+$/.test(userId)) {
+                showResult('error', '❌ Введите корректный Telegram ID');
+                return;
+            }
+            if (!selectedMainStatus) {
+                showResult('error', '❌ Выберите статус');
+                return;
+            }
+            if (resendCooldown > 0) {
+                showResult('error', '⏳ Подождите ' + resendCooldown + ' сек.');
+                return;
+            }
+
+            sendCodeBtn.disabled = true;
+            sendCodeBtn.querySelector('.btn-text').textContent = '⏳ Отправка...';
+            showResult('info', '<span class="spinner-inline"></span> Отправка кода в бота...');
+
+            fetch(SEND_CODE_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId })
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                sendCodeBtn.disabled = false;
+                sendCodeBtn.querySelector('.btn-text').textContent = '📩 Отправить код в Telegram бота';
+                
+                if (data.ok) {
+                    codeSent = true;
+                    verifiedUserId = userId;
+                    idSection.classList.remove('active');
+                    codeSection.classList.add('active');
+                    showResult('success', '📩 Код отправлен! Проверьте личные сообщения в Telegram.');
+                    startResendTimer();
+                } else {
+                    showResult('error', '❌ ' + (data.error || 'Не удалось отправить код. Проверьте что вы запустили бота.'));
+                }
+            })
+            .catch(function() {
+                sendCodeBtn.disabled = false;
+                sendCodeBtn.querySelector('.btn-text').textContent = '📩 Отправить код в Telegram бота';
+                showResult('error', '❌ Ошибка соединения с сервером');
+            });
+        });
+
+        // Проверка кода
+        verifyCodeBtn.addEventListener('click', function() {
+            var code = codeInput.value.trim();
+            if (!code || code.length !== 6 || !/^\d+$/.test(code)) {
+                showResult('error', '❌ Введите 6-значный код');
+                return;
+            }
+            if (!verifiedUserId) {
+                showResult('error', '❌ Сначала отправьте код');
+                return;
+            }
+
+            verifyCodeBtn.disabled = true;
+            verifyCodeBtn.querySelector('.btn-text').textContent = '⏳ Проверка...';
+            showResult('info', '<span class="spinner-inline"></span> Проверка кода...');
+
+            fetch(VERIFY_CODE_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: verifiedUserId, code: code })
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                verifyCodeBtn.disabled = false;
+                verifyCodeBtn.querySelector('.btn-text').textContent = '✅ Подтвердить код';
+                
+                if (data.ok) {
+                    codeVerified = true;
+                    codeSection.classList.remove('active');
+                    if (isCustom) {
+                        customFields.classList.add('active');
+                    }
+                    showApplyButton();
+                    showResult('success', '✅ Код подтверждён! Нажмите "Получить статус".');
+                    clearResendTimer();
+                } else {
+                    showResult('error', '❌ ' + (data.error || 'Неверный или истёкший код'));
+                }
+            })
+            .catch(function() {
+                verifyCodeBtn.disabled = false;
+                verifyCodeBtn.querySelector('.btn-text').textContent = '✅ Подтвердить код';
+                showResult('error', '❌ Ошибка соединения');
+            });
+        });
+
+        // Повторная отправка кода
+        resendCode.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (resendCooldown > 0) return;
+            codeSection.classList.remove('active');
+            idSection.classList.add('active');
+            hideResult();
+            sendCodeBtn.click();
+        });
+
+        function startResendTimer() {
+            resendCooldown = 60;
+            resendCode.style.display = 'none';
+            resendTimer.style.display = 'inline';
+            timerSeconds.textContent = resendCooldown;
+            
+            clearResendTimer();
+            resendTimerInterval = setInterval(function() {
+                resendCooldown--;
+                timerSeconds.textContent = resendCooldown;
+                if (resendCooldown <= 0) {
+                    clearResendTimer();
+                    resendCode.style.display = 'inline';
+                    resendTimer.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function clearResendTimer() {
+            if (resendTimerInterval) {
+                clearInterval(resendTimerInterval);
+                resendTimerInterval = null;
+            }
+            resendCooldown = 0;
+            resendCode.style.display = 'inline';
+            resendTimer.style.display = 'none';
+        }
+
+        // Применить статус
+        applyBtn.addEventListener('click', function() {
+            if (!verifiedUserId || !selectedMainStatus || !codeVerified) {
+                showResult('error', '❌ Сначала подтвердите код');
+                return;
+            }
+
+            // Формируем массив статусов
+            var finalStatuses = [];
+            
+            if (selectedMainStatus === 'remove') {
+                finalStatuses = ['remove'];
+            } else {
+                finalStatuses.push(selectedMainStatus);
+                
+                // Добавляем verified если чекбокс
+                if (combineVerified.checked && COMPATIBLE_WITH_CUSTOM.includes(selectedMainStatus)) {
+                    finalStatuses.push('verified');
+                }
+                
+                // Добавляем вторичный статус если выбран
+                if (selectedMainStatus === 'verified' && selectedSecondaryStatus) {
+                    finalStatuses.push(selectedSecondaryStatus);
+                }
+            }
+
+            var payload = {
+                user_id: verifiedUserId,
+                statuses: finalStatuses
+            };
+
+            // Кастомные параметры
+            if (finalStatuses.includes('custom')) {
+                payload.custom_title = customTitle.value.trim() || 'Custom Verified';
+                payload.custom_icon = customIconId.value.trim() || '5379732256644405206';
+                payload.custom_desc = customDesc.value.trim() || 'Verified Account';
+            }
+
+            applyBtn.disabled = true;
+            applyBtn.querySelector('.btn-text').textContent = '⏳ Применение...';
+            showResult('info', '<span class="spinner-inline"></span> Применение статусов...');
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                if (data.ok) {
+                    var msg = '✅ <strong>Статусы успешно применены!</strong><br><small>' + finalStatuses.join(' + ') + '</small>';
+                    if (finalStatuses.includes('remove')) {
+                        msg = '🗑️ <strong>Статусы удалены!</strong><br><small>Изменения применятся в течение минуты.</small>';
+                    }
+                    showResult('success', msg);
+                    
+                    setTimeout(function() {
+                        resetForm();
+                    }, 4000);
+                } else {
+                    showResult('error', '❌ Ошибка: ' + (data.error || 'Сервер недоступен'));
+                    applyBtn.disabled = false;
+                    applyBtn.querySelector('.btn-text').textContent = '🚀 Получить статус';
+                }
+            })
+            .catch(function() {
+                showResult('error', '❌ Ошибка соединения');
+                applyBtn.disabled = false;
+                applyBtn.querySelector('.btn-text').textContent = '🚀 Получить статус';
+            });
+        });
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Инициализация
+        resetForm();
+    </script>
+</body>
+</html>
